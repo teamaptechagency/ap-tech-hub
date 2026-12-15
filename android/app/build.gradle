@@ -27,18 +27,9 @@ android {
     defaultConfig {
         applicationId project.property('apApplicationId').toString()
         minSdk 21
-        targetSdk 35
+        targetSdk 36
         versionCode project.property('apVersionCode').toString().toInteger()
         versionName project.property('apVersionName').toString()
-
-        // Generated into R.string at build time so the launch URL and verified
-        // host are configurable per build rather than hardcoded in resources.
-        // Do not also declare these in strings.xml — that is a duplicate
-        // resource error.
-        resValue "string", "launch_url", project.property('apLaunchUrl').toString()
-        manifestPlaceholders = [
-                hostName: project.property('apHostName').toString()
-        ]
     }
 
     if (hasReleaseSigning) {
@@ -61,8 +52,6 @@ android {
             if (hasReleaseSigning) {
                 signingConfig signingConfigs.release
             }
-            // A TWA ships no app logic worth shrinking, and minification can
-            // strip classes androidbrowserhelper resolves reflectively.
             minifyEnabled false
             shrinkResources false
         }
@@ -84,8 +73,4 @@ android {
             enableSplit = false
         }
     }
-}
-
-dependencies {
-    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.6.0'
 }

@@ -20,15 +20,11 @@ on:
       versionName:
         description: 'Version name shown to users, e.g. 1.0.1'
         required: true
-        default: '1.0.0'
+        default: '1.2.0'
       versionCode:
         description: 'Integer build number — must be higher than the last Play upload'
         required: true
-        default: '1'
-      launchUrl:
-        description: 'Site the app opens'
-        required: true
-        default: 'https://aptechagency.com/'
+        default: '4'
   push:
     tags:
       - 'android-v*'
@@ -49,9 +45,13 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools platforms;android-36 build-tools;36.0.0
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
 
       - name: Resolve version
         id: version
@@ -59,14 +59,12 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "name=${{ inputs.versionName }}" >> "$GITHUB_OUTPUT"
             echo "code=${{ inputs.versionCode }}" >> "$GITHUB_OUTPUT"
-            echo "url=${{ inputs.launchUrl }}" >> "$GITHUB_OUTPUT"
           else
             # Tag android-v1.0.1 -> versionName 1.0.1. The run number gives a
             # monotonically increasing versionCode so Play never sees a repeat.
             NAME="${GITHUB_REF_NAME#android-v}"
             echo "name=${NAME}" >> "$GITHUB_OUTPUT"
             echo "code=${{ github.run_number }}" >> "$GITHUB_OUTPUT"
-            echo "url=https://aptechagency.com/" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Decode keystore
@@ -92,8 +90,7 @@ jobs:
         run: |
           gradle --no-daemon bundleRelease assembleRelease \
             -PapVersionName='${{ steps.version.outputs.name }}' \
-            -PapVersionCode='${{ steps.version.outputs.code }}' \
-            -PapLaunchUrl='${{ steps.version.outputs.url }}'
+            -PapVersionCode='${{ steps.version.outputs.code }}'
 
       - name: Collect artifacts
         id: collect
